@@ -10,24 +10,30 @@
  *    emailed nonce). A wrong password leaves the current session intact.
  * 2. updateUser({ password }) on that fresh session.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { KeyRound, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { FormAlert, NewPasswordFields, PasswordInput } from '@/components/auth/password-fields';
 import { useAuth } from '@/contexts/auth-context';
-import { supabase } from '@/lib/supabase';
+import { changeSharedSessionPassword, completeSharedSessionPassword } from '@/lib/supabase';
+import type { PasswordContinuation, PasswordResult } from '@/lib/session-password';
 import {
     PASSWORD_MIN_LENGTH, currentPasswordErrorKey, passwordUpdateErrorKey, validatePasswordChange,
 } from '@/lib/auth-flow';
-import { sessionNeedsCode } from '@/lib/two-step-client';
 import { TotpVerifyForm } from '@/components/security/two-step-forms';
 
 const FIELD_LABEL = 'label-mono block text-[11px] text-muted-white';
 const FIELD_INPUT = 'h-12 rounded-[10px] px-3 text-base md:text-sm';
 
 export function ChangePasswordCard() {
+    const { user } = useAuth();
+    // A new identity gets an entirely fresh form, including pending MFA state.
+    return <PasswordForm key={user?.supabaseId ?? 'signed-out'} />;
+}
+
+function PasswordForm() {
     const t = useTranslations('settings.security');
     const tAuth = useTranslations('auth');
     const { user, refreshAssurance } = useAuth();
@@ -39,6 +45,7 @@ export function ChangePasswordCard() {
     const [error, setError] = useState<string | null>(null);
     const [currentInvalid, setCurrentInvalid] = useState(false);
     const [needsCode, setNeedsCode] = useState(false);
+    const pending = useRef<PasswordContinuation | null>(null);
 
     function fail(message: string, onCurrent = false) {
         setError(message);
@@ -60,31 +67,30 @@ export function ChangePasswordCard() {
         setCurrentInvalid(false);
         setSaving(true);
 
-        const { data: { session } } = await supabase.auth.getSession();
-        const email = session?.user.email ?? user?.email;
-        if (!email) return fail(tAuth('sessionExpired'));
-
-        // 1. Prove the current password (and get a fresh session).
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: current });
-        if (signInError) {
-            const key = currentPasswordErrorKey(signInError);
+        if (!user?.supabaseId) return fail(tAuth('sessionExpired'));
+        let result;
+        try {
+            // Reauthentication and update must share the same cross-tab lock.
+            result = await changeSharedSessionPassword(user.supabaseId, current, password);
+        } catch {
+            return fail(tAuth('sessionExpired'));
+        }
+        if (result.phase === 'verify' && result.error) {
+            const key = currentPasswordErrorKey(result.error);
             return fail(key === 'currentWrong' ? t('currentWrong') : tAuth(key), key === 'currentWrong');
         }
 
-        // The fresh session is aal1: with two-step verification on,
-        // Supabase changes the password only after the app's code.
-        if (await sessionNeedsCode()) {
+        finishPasswordChange(result);
+    }
+
+    function finishPasswordChange(result: PasswordResult) {
+        if (result.phase === 'mfa') {
+            pending.current = result.continuation;
             setSaving(false);
             setNeedsCode(true);
             return;
         }
-        await saveNewPassword();
-    }
-
-    async function saveNewPassword() {
-        setSaving(true);
-        // 2. Save the new one.
-        const { error: updateError } = await supabase.auth.updateUser({ password });
+        const updateError = result.error;
         if (updateError) {
             const key = passwordUpdateErrorKey(updateError);
             if (key === 'linkExpired') return fail(tAuth('sessionExpired'));
@@ -93,6 +99,8 @@ export function ChangePasswordCard() {
         }
 
         setSaving(false);
+        pending.current = null;
+        setNeedsCode(false);
         setCurrent('');
         setPassword('');
         setConfirm('');
@@ -114,9 +122,18 @@ export function ChangePasswordCard() {
                         idPrefix="settings-password-code"
                         submitLabel={t('submit')}
                         onVerified={async () => {
-                            setNeedsCode(false);
-                            await refreshAssurance();
-                            await saveNewPassword();
+                            const continuation = pending.current;
+                            if (!continuation) return fail(tAuth('sessionExpired'));
+                            setSaving(true);
+                            try {
+                                const result = await completeSharedSessionPassword(continuation, password);
+                                await refreshAssurance();
+                                finishPasswordChange(result);
+                            } catch {
+                                pending.current = null;
+                                setNeedsCode(false);
+                                fail(tAuth('sessionExpired'));
+                            }
                         }}
                     />
                     <FormAlert>{error}</FormAlert>

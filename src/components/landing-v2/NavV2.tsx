@@ -70,6 +70,7 @@ export default function NavV2() {
                             alt="Fandi"
                             width={967}
                             height={747}
+                            sizes="(min-width: 768px) 57px, 52px"
                             priority
                             className="h-10 w-auto md:h-11"
                         />

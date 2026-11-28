@@ -31,7 +31,7 @@ function initials(name: string | null | undefined): string {
 function RoleLabel({ role }: { role: string }) {
     const tTeam = useTranslations('team');
     return (
-        <span className="font-space-mono text-[9px] uppercase tracking-[0.14em] text-tier-vip">
+        <span className="font-space-mono text-[9px] uppercase tracking-[0.14em] text-lilac">
             {tTeam(`roles.${role}`)}
         </span>
     );

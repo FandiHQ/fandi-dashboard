@@ -1,18 +1,22 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { supabase, signInSharedSession, signOutSharedSession } from '@/lib/supabase';
 import { authApi } from '@/lib/api-hooks';
 import {
     DashboardAccessError, SyncFailedError, dashboardAccessOf, hasPanelAccess, sessionSyncFailure, withOneRetry,
 } from '@/lib/auth-flow';
 import { twoStepGate, type TwoStepGate } from '@/lib/two-step';
 import type { UserSyncResponse } from '@/types/api';
+import { SessionChangedError, SessionFence, type SessionTicket } from '@/lib/session-fence';
 
 // Closing a session the panel can't use is LOCAL on purpose: the default
 // (global) scope revokes every session of that account, which would also
 // log a fan out of the mobile app just for trying the dashboard.
-const signOutHere = () => supabase.auth.signOut({ scope: 'local' });
+const signOutHere = (ticket: SessionTicket) => signOutSharedSession(ticket.token);
 
 /** The session's two-step state, from Supabase (decoded locally, no API call). */
 export interface SessionAssurance {
@@ -62,133 +66,215 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+    const t = useTranslations('auth');
     const [user, setUser] = useState<UserSyncResponse | null>(null);
     const [assurance, setAssurance] = useState<SessionAssurance | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isUnreachable, setIsUnreachable] = useState(false);
+    const queryClient = useQueryClient();
+    const [fence] = useState(() => new SessionFence());
+    const inFlight = useRef<{ revision: number; promise: Promise<UserSyncResponse> } | null>(null);
+    const loginPending = useRef(0);
+
+    const clearPrivateData = useCallback(() => {
+        // clear() cancels/removes in-flight queries as well as their cached data.
+        queryClient.clear();
+        try { window.localStorage.removeItem('fandi:staff:scanCache'); } catch { /* storage may be unavailable */ }
+    }, [queryClient]);
+
+    const isCurrent = useCallback(async (ticket: SessionTicket) => {
+        if (!fence.isCurrent(ticket)) return false;
+        const { data: { session } } = await supabase.auth.getSession();
+        return fence.isCurrent(ticket, session);
+    }, [fence]);
 
     const refreshAssurance = useCallback(async () => {
+        const ticket = fence.ticket();
+        const unknown = { currentLevel: null, hasVerifiedFactor: false };
+        if (!ticket) return unknown;
         const next = await readAssurance();
+        if (!await isCurrent(ticket)) return unknown;
         setAssurance(next);
         return next;
-    }, []);
+    }, [fence, isCurrent]);
 
-    const loadSession = useCallback(() => {
-        return supabase.auth.getSession().then(async ({ data: { session } }) => {
-            if (session) {
-                const syncResponse = await withOneRetry(() => authApi.sync());
-                // Only store if user has dashboard access (an org, or Fandi Admin)
-                if (hasPanelAccess(dashboardAccessOf(syncResponse))) {
-                    setAssurance(await readAssurance());
-                    setUser(syncResponse);
-                } else {
-                    // Fan or no org — sign out silently
-                    await signOutHere();
-                }
-            }
-        }).catch(async (err: unknown) => {
+    const syncCurrent = useCallback((ticket: SessionTicket) => {
+        if (inFlight.current?.revision === ticket.revision) return inFlight.current.promise;
+        const promise = (async () => {
+            const response = await withOneRetry(() => {
+                if (!fence.isCurrent(ticket)) throw new SessionChangedError();
+                return authApi.sync();
+            });
+            if (!await isCurrent(ticket)) throw new SessionChangedError();
+            if (response.supabaseId !== ticket.subject) throw new Error('SESSION_IDENTITY_MISMATCH');
+            const access = dashboardAccessOf(response);
+            if (!hasPanelAccess(access)) throw new DashboardAccessError(access);
+            const nextAssurance = await readAssurance();
+            if (!await isCurrent(ticket)) throw new SessionChangedError();
+            setAssurance(nextAssurance);
+            setIsUnreachable(false);
+            setUser(response);
+            return response;
+        })();
+        inFlight.current = { revision: ticket.revision, promise };
+        void promise.finally(() => {
+            if (inFlight.current?.promise === promise) inFlight.current = null;
+        }).catch(() => { /* caller handles the original promise */ });
+        return promise;
+    }, [fence, isCurrent]);
+
+    const loadSession = useCallback(async (ticket: SessionTicket) => {
+        try {
+            await syncCurrent(ticket);
+        } catch (err: unknown) {
+            if (!await isCurrent(ticket)) return;
             if (sessionSyncFailure(err) === 'keepAndRetry') {
-                // Our API is down or restarting: the session itself is fine.
                 setIsUnreachable(true);
             } else {
-                // Valid Supabase session but our API rejected it
-                await signOutHere();
-                setUser(null);
+                try { await signOutHere(ticket); }
+                catch {
+                    if (fence.isCurrent(ticket)) setIsUnreachable(true);
+                }
             }
-        }).finally(() => {
-            setIsLoading(false);
-        });
-    }, []);
+        } finally {
+            if (fence.isCurrent(ticket)) setIsLoading(false);
+        }
+    }, [fence, isCurrent, syncCurrent]);
 
     // The initial render already starts loading. Reset retry state only
     // in the explicit user action, not synchronously in the mount effect.
     const retrySession = useCallback(async () => {
+        const ticket = fence.ticket();
+        if (!ticket) return;
         setIsLoading(true);
         setIsUnreachable(false);
-        await loadSession();
-    }, [loadSession]);
-
-    // On mount — check existing session
-    useEffect(() => {
-        loadSession();
-    }, [loadSession]);
+        await loadSession(ticket);
+    }, [fence, loadSession]);
 
     // Subscribe to Supabase auth state changes
     useEffect(() => {
+        fence.activate();
+        let scheduled: ReturnType<typeof setTimeout> | undefined;
+        let assuranceScheduled: ReturnType<typeof setTimeout> | undefined;
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (event) => {
-                if (event === 'SIGNED_OUT') {
+            (event, session) => {
+                const previous = fence.ticket();
+                const changed = fence.observe(session);
+                // Repeated SIGNED_IN on focus must not restart sync or clear caches.
+                if (!changed && session) {
+                    if (event === 'MFA_CHALLENGE_VERIFIED') {
+                        clearTimeout(assuranceScheduled);
+                        assuranceScheduled = setTimeout(() => { void refreshAssurance(); }, 0);
+                    }
+                    return;
+                }
+                clearTimeout(scheduled);
+                if (!session || previous?.subject !== session.user.id) {
                     setUser(null);
                     setAssurance(null);
+                    setIsUnreachable(false);
+                    // Keep the login form mounted for account-type error messages.
+                    setIsLoading(!!session && loginPending.current === 0);
+                    clearPrivateData();
                 }
-                if (event === 'MFA_CHALLENGE_VERIFIED') {
-                    // Outside the callback: Supabase holds its lock while it runs.
-                    setTimeout(() => { void refreshAssurance(); }, 0);
-                }
-                // TOKEN_REFRESHED: no action needed — request interceptor
-                // calls getSession() each time, picks up refreshed token.
+                // A refreshed token fences old requests but must not unmount
+                // the same account's forms (including password reauthentication).
+                const ticket = fence.ticket();
+                // Do not await Supabase calls inside its auth callback/lock.
+                if (ticket) scheduled = setTimeout(() => {
+                    if (!fence.isCurrent(ticket)) return;
+                    // login() owns this exact sync/error path; a DIFFERENT
+                    // account arriving from another tab still needs its own sync.
+                    if (loginPending.current > 0 && inFlight.current?.revision === ticket.revision) return;
+                    if (previous?.subject !== ticket.subject) setIsLoading(true);
+                    void loadSession(ticket);
+                }, 0);
             }
         );
-        return () => subscription.unsubscribe();
-    }, [refreshAssurance]);
+        // Supabase emits INITIAL_SESSION after registration, including null.
+        return () => {
+            clearTimeout(scheduled);
+            clearTimeout(assuranceScheduled);
+            subscription.unsubscribe();
+            fence.dispose();
+        };
+    }, [clearPrivateData, fence, loadSession, refreshAssurance]);
 
     // login() returns Promise<UserSyncResponse> so callers can read role
     // for routing decisions without stale closures.
     const login = useCallback(async (email: string, password: string): Promise<UserSyncResponse> => {
-        const { error } = await supabase.auth.signInWithPassword({
-            email, password,
-        });
+        loginPending.current++;
+        try {
+        const { data, error } = await signInSharedSession(email, password);
         if (error) throw error;
+        const ticket = fence.ticket();
+        if (!ticket || !fence.isCurrent(ticket, data.session)) throw new SessionChangedError();
 
         // The password was right. If our API doesn't answer (offline,
         // restarting), close the Supabase session so nothing stays half
         // signed in, and let the form say "couldn't reach Fandi".
-        let syncResponse: UserSyncResponse;
         try {
-            syncResponse = await withOneRetry(() => authApi.sync());
+            return await syncCurrent(ticket);
         } catch (syncError) {
-            await signOutHere();
+            if (await isCurrent(ticket)) await signOutHere(ticket);
+            if (syncError instanceof DashboardAccessError || syncError instanceof SessionChangedError) throw syncError;
             throw new SyncFailedError(syncError);
+        } finally {
+            if (fence.isCurrent(ticket)) setIsLoading(false);
         }
-
-        // Check dashboard access: fans and users without an org cannot access
-        // (a Fandi admin can, to /admin). The error says which (safe: the
-        // caller proved the password).
-        const access = dashboardAccessOf(syncResponse);
-        if (!hasPanelAccess(access)) {
-            await signOutHere();
-            throw new DashboardAccessError(access);
+        } finally {
+            loginPending.current--;
         }
-
-        // A password sign-in is aal1: with a verified authenticator the
-        // layouts send the person to the 6-digit code step first.
-        setAssurance(await readAssurance());
-        setIsUnreachable(false);
-        setUser(syncResponse);
-        return syncResponse;
-    }, []);
+    }, [fence, isCurrent, syncCurrent]);
 
     const logout = useCallback(async () => {
         // "Cerrar sesión" closes THIS browser only (same reason as above:
         // the global default would also log the person out of the app).
-        await signOutHere();
+        const ticket = fence.ticket();
+        fence.observe(null);
         setUser(null);
         setAssurance(null);
+        // Do not offer a new login while the SDK is still clearing this session.
+        setIsLoading(true);
+        setIsUnreachable(false);
+        clearPrivateData();
+        try {
+            const cleared = ticket ? await signOutSharedSession(ticket.token, true) : false;
+            if (!cleared) {
+                const { data: { session } } = await supabase.auth.getSession();
+                fence.observe(session);
+                const current = fence.ticket();
+                if (current) await loadSession(current);
+                else setIsLoading(false);
+                return;
+            }
+        } catch {
+            // Unsupported coordination, timeout or network failure must not leave
+            // a spinner forever, nor pretend that logout succeeded.
+            toast.error(t('networkError'));
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                fence.observe(session);
+                const current = fence.ticket();
+                if (current) await syncCurrent(current);
+            } catch { setIsUnreachable(true); }
+            setIsLoading(false);
+            return;
+        }
         // Small delay to let Supabase clear cookies before hard navigation
         // prevents Turbopack module-factory race condition on SSR
         if (typeof window !== 'undefined') {
-            setTimeout(() => { window.location.href = '/'; }, 100);
+            setTimeout(() => { if (!fence.ticket() && ticket) window.location.href = '/'; }, 100);
         }
-    }, []);
+    }, [clearPrivateData, fence, loadSession, syncCurrent, t]);
 
     const refreshUser = useCallback(async () => {
+        const ticket = fence.ticket();
+        if (!ticket) return;
         try {
-            const syncResponse = await authApi.sync();
-            if (hasPanelAccess(dashboardAccessOf(syncResponse))) {
-                setUser(syncResponse);
-            }
+            await syncCurrent(ticket);
         } catch { /* silently fail */ }
-    }, []);
+    }, [fence, syncCurrent]);
 
     const isAuthenticated = user !== null;
     const organization = user?.organization ?? null;

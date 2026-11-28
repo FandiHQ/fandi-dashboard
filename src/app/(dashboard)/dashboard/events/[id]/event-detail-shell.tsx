@@ -370,7 +370,7 @@ export default function EventDetailShell({ children }: { children: React.ReactNo
                         {event.status === 'draft' && (
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                    <Button variant="destructive" disabled={isDeleting}>
+                                    <Button variant="destructive" className="border-alert-white bg-white text-alert-white hover:bg-line-white" disabled={isDeleting}>
                                         <Trash2 size={15} />
                                         {isDeleting ? <Loader2 size={14} className="animate-spin" /> : t('deleteEvent')}
                                     </Button>
@@ -699,7 +699,7 @@ function EndEventDialog({
     return (
         <AlertDialog open={open} onOpenChange={handleOpenChange}>
             <AlertDialogTrigger asChild>
-                <Button variant="destructive" disabled={isUpdatingStatus}>
+                <Button variant="destructive" className="border-alert-white bg-white text-alert-white hover:bg-line-white" disabled={isUpdatingStatus}>
                     {isUpdatingStatus && <Loader2 size={14} className="animate-spin" />}
                     {t('endEvent')}
                 </Button>

@@ -768,6 +768,7 @@ function OpportunityFormDialog({
                                 </label>
                                 <Input
                                     value={name}
+                                    aria-label={impacto ? t('impactos.form.title') : t('name')}
                                     onChange={(e) => setName(e.target.value)}
                                     maxLength={impacto ? 120 : undefined}
                                     placeholder={impacto ? t('impactos.form.titlePlaceholder') : t('name')}
@@ -781,6 +782,7 @@ function OpportunityFormDialog({
                                 </label>
                                 <Textarea
                                     value={description}
+                                    aria-label={impacto ? t('impactos.form.story') : t('description')}
                                     placeholder={impacto ? t('impactos.form.storyPlaceholder') : undefined}
                                     onChange={(e) => setDescription(e.target.value)}
                                     rows={3}
@@ -801,6 +803,7 @@ function OpportunityFormDialog({
                                                 min={1}
                                                 step={1}
                                                 value={goalFandis}
+                                                aria-label={t('goal')}
                                                 onChange={(e) => setGoalFandis(e.target.value)}
                                                 placeholder="1000"
                                                 className="h-12 px-3.5 text-base font-extrabold md:text-base"
@@ -814,6 +817,7 @@ function OpportunityFormDialog({
                                             </label>
                                             <Input
                                                 value={beneficiaryName}
+                                                aria-label={t('beneficiary')}
                                                 onChange={(e) => setBeneficiaryName(e.target.value)}
                                                 maxLength={120}
                                                 placeholder={t('beneficiaryPlaceholder')}
@@ -849,6 +853,7 @@ function OpportunityFormDialog({
                                         min={1}
                                         max={100}
                                         value={winnersPerEscuadra}
+                                        aria-label={t('winnersPerEscuadra')}
                                         onChange={(e) => setWinnersPerEscuadra(Number(e.target.value))}
                                         className="h-10 px-2 text-center text-base font-black md:text-base"
                                     />
@@ -943,6 +948,7 @@ function OpportunityFormDialog({
                                 </label>
                                 <select
                                     value={slotId}
+                                    aria-label={t('franja')}
                                     onChange={(e) => setSlotId(e.target.value)}
                                     className="h-12 cursor-pointer rounded-[10px] border-2 border-ink bg-white px-3.5 text-base font-bold text-ink outline-none focus-visible:shadow-ext-sm"
                                 >
@@ -991,6 +997,7 @@ function OpportunityFormDialog({
                                 </label>
                                 <Input
                                     value={surpriseReveal}
+                                    aria-label={t('surpriseReveal')}
                                     onChange={(e) => setSurpriseReveal(e.target.value)}
                                     placeholder={t('panel.surprisePlaceholder')}
                                     className="h-12 px-3.5 text-base md:text-base"
@@ -1003,6 +1010,7 @@ function OpportunityFormDialog({
                                 </label>
                                 <Textarea
                                     value={redemptionInstructions}
+                                    aria-label={t('redemptionInstructions')}
                                     onChange={(e) => setRedemptionInstructions(e.target.value)}
                                     rows={2}
                                     placeholder={t('panel.redemptionPlaceholder')}

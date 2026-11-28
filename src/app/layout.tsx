@@ -33,21 +33,21 @@ export const metadata: Metadata = {
     siteName: "Fandi",
     images: [
       {
-        url: "/fandi-logo.png",
-        width: 1200,
-        height: 630,
-        alt: "Fandi: VIP Experiences at Live Events",
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Fandi: Experiencias VIP en eventos en vivo",
       },
     ],
     locale: "es_CO",
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Fandi: Experiencias VIP en Eventos en Vivo",
     description:
       "Subastas en vivo, oportunidades VIP e insignias con tus artistas favoritos.",
-    images: ["/fandi-logo.png"],
+    images: ["/icon-512.png"],
   },
   robots: {
     index: true,

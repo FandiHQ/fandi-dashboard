@@ -209,6 +209,8 @@ function isNetworkError(err: unknown): boolean {
     const { name, code, status, message } = errorFields(err);
     return (
         name === 'AuthRetryableFetchError' ||
+        name === 'TimeoutError' || name === 'AbortError' ||
+        message === 'session_coordination_unavailable' ||
         code === 'NETWORK_ERROR' ||
         status === 0 ||
         message.includes('failed to fetch') ||

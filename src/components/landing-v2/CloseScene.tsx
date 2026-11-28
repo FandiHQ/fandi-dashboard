@@ -194,6 +194,7 @@ export function FooterV2() {
                             alt="Fandi"
                             width={967}
                             height={747}
+                            sizes="78px"
                             className="h-15 w-auto self-start"
                         />
                         <p className="max-w-xs text-base text-muted-ink">

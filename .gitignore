@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Local agent/editor config — not shared
 .claude/
+
+# Disposable local QA snapshots; never publish copied runtime credentials/cache.
+/.qa-runtime/
