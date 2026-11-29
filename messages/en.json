@@ -1893,7 +1893,7 @@
     "landingV2": {
         "hero": {
             "slogan": "We turn your idol into your friend",
-            "sub": "Compete live for experiences with your idol. From wherever you are.",
+            "sub": "Win real experiences with your idol: dinner, a meet-up, something signed. Live, from wherever you are.",
             "signIn": "Sign in",
             "idol": "Write to us",
             "founderA": "The people who built Fandi are fans.",
@@ -1902,8 +1902,8 @@
             "forIdols": "For idols and teams"
         },
         "frustracion": {
-            "l1": "You know every word.",
-            "l2": "You buy the most expensive ticket.",
+            "l1": "You know every word. Or every lineup.",
+            "l2": "You buy the ticket to every show and every match.",
             "l3": "You show up six hours early.",
             "slamA": "And no matter what you pay,",
             "slamB": "you never get past the stage or the screen."
@@ -2053,13 +2053,150 @@
             "kicker": "Your next event",
             "title": "Your turn",
             "body": "Download Fandi, top up your Fandis and compete at your idol's next show.",
-            "priceNote": "Free · Top up from COP 20,000"
+            "priceNote": "Free · Top up from COP 20,000 (about 6 USD)"
+        },
+        "duelo": {
+            "event": {
+                "name": "Duelo de Leyendas",
+                "versus": "Colombia vs Spain",
+                "when": "Friday, December 11, 2026 · 7:00 p.m.",
+                "where": "Atanasio Girardot Stadium · Medellín"
+            },
+            "countdown": {
+                "opens1": "The first clock opens in",
+                "opens2": "The second clock opens in",
+                "live": "Live now. Closes in",
+                "d": "days",
+                "h": "h",
+                "m": "min",
+                "s": "s",
+                "yourTime": "Your time: {time}"
+            },
+            "clocks": {
+                "hours": "6:00 to 10:00 p.m. · Colombia time",
+                "c1Tag": "Clock 1",
+                "c1Day": "Saturday, December 5",
+                "c1Note": "These prizes happen on Thursday, December 10, at the legends' hotel.",
+                "c2Tag": "Clock 2 · during the match",
+                "c2Day": "Friday, December 11",
+                "c2Note": "Fandi arranges delivery and the dinner date with each winner.",
+                "auction": "Auction",
+                "chance": "Opportunity",
+                "p1": "Dinner with all the legends",
+                "p1Meta": "1 winner",
+                "p2": "Second dinner with all the legends",
+                "p2Meta": "1 winner",
+                "p3": "Hang out with the legends at their hotel",
+                "p3Meta": "At least 4 winners",
+                "p4": "Signed footballs",
+                "p4Meta": "4 winners",
+                "p5": "Signed jerseys",
+                "p5Meta": "4 winners",
+                "p6": "Dinner with 4 Colombia legends",
+                "p6Meta": "4 winners",
+                "p1Desc": "At the table with the players of Colombia and Spain. The highest bidder wins.",
+                "p2Desc": "The same dinner in another auction, with another winner.",
+                "p3Desc": "You go to the hotel, see them and talk to all of them.",
+                "p4Desc": "Signed by the legends of the Duelo.",
+                "p5Desc": "Signed by the legends of the Duelo.",
+                "p6Desc": "A table with four Colombia legends.",
+                "minChance": "From 4 Fandis"
+            },
+            "roster": {
+                "col": "Colombia",
+                "esp": "Spain",
+                "count": "{count} legends",
+                "more": "The poster says 36. It is {total} now.",
+                "showAll": "See all {total} legends",
+                "showLess": "See fewer"
+            },
+            "fine": "18 and over only. Not available in the European Union or China. Terms and conditions apply.",
+            "terms": "See terms",
+            "instagram": "@fandi.app",
+            "sheet": {
+                "label": "Duelo de Leyendas on Fandi",
+                "close": "Close",
+                "kicker": "The boyfriend replies",
+                "headA": "Of course I did.",
+                "headB": "From COP 20,000 I can win <hl>a hangout with El Pibe, Puyol and all these guys</hl> at their hotel.",
+                "prizesTitle": "Everything, with dates and times",
+                "rosterTitle": "The confirmed guys",
+                "howTitle": "How to win",
+                "how1": "Download Fandi and sign up. It's free.",
+                "how2": "Top up your Fandis. From COP 20,000 (about 6 USD).",
+                "how3": "When the clock opens, you put in from 4 Fandis and answer a very easy football question. In each category, the fastest correct answer wins.",
+                "how4": "In auctions the highest bidder wins. If you don't win, your Fandis go back to your wallet.",
+                "alarm": "Set a reminder",
+                "follow": "Follow us, it pays off",
+                "pibe": "Heads up: for every thousand sign-ups, El Pibe loses a curl.",
+                "pibeCta": "See El Pibe",
+                "more": "See how Fandi works",
+                "download": "Download Fandi",
+                "posterAlt": "Official Duelo de Leyendas poster: El Pibe Valderrama, Carles Puyol and other legends of Colombia and Spain",
+                "impossible": "This used to be impossible. Now you win it on Fandi.",
+                "matchLine": "Colombia vs Spain · Medellín · December 11",
+                "quick1": "Hang out with all of them at their hotel",
+                "quick1Meta": "From COP 20,000",
+                "quick2": "Dinner with all the legends",
+                "quick2Meta": "Auction",
+                "quick3": "Signed footballs and jerseys",
+                "quick3Meta": "From COP 20,000",
+                "fair": "And it isn't whoever puts in the most money. In each category, the fastest right answer to a football question wins.",
+                "trust": "Free · 18+ only · Certified payments"
+            },
+            "scene": {
+                "kicker": "Next event on Fandi",
+                "lead": "The legends of Colombia and Spain are back on the pitch in Medellín. With Fandi you compete live, from wherever you are, to have dinner with them, hang out with all of them at their hotel or take home a signed football or jersey.",
+                "prizesTitle": "Two clocks. These are the prizes.",
+                "rosterTitle": "The confirmed legends",
+                "howTitle": "How to join",
+                "how1": "Download Fandi and sign up. It's free.",
+                "how2": "Top up your Fandis. From COP 20,000 (about 6 USD).",
+                "how3": "When the clock opens, you put in from 4 Fandis and answer a very easy football question. In each category, the fastest correct answer wins.",
+                "how4": "In auctions the highest bidder wins. If you don't win, your Fandis go back to your wallet.",
+                "alarm": "Set a reminder",
+                "follow": "Follow us on Instagram",
+                "posterAlt": "Official Duelo de Leyendas poster: Colombia vs Spain, Friday, December 11, 2026, Atanasio Girardot Stadium, Medellín, 7:00 p.m.",
+                "sofaAlt": "El Pibe Valderrama and Carles Puyol sitting on a sofa, each in his national team jersey"
+            },
+            "pibe": {
+                "kicker": "With El Pibe's permission",
+                "title": "El Pibe doesn't want you to sign up",
+                "bubble": "Don't sign up for Fandi! Every thousand sign-ups costs me a curl.",
+                "rule": "There are 100 curls. At 100,000 sign-ups, El Pibe goes bald.",
+                "fansLabel": "sign-ups on Fandi",
+                "fallenLabel": "Curls gone",
+                "fallenValue": "{fallen} of 100",
+                "next": "{n} sign-ups until the next curl",
+                "bald": "He's bald. Todo bien, todo bien.",
+                "pending": "The counter is connecting.",
+                "cta": "Take a curl off",
+                "alt": "Cartoon of El Pibe Valderrama with a hair clipper on his afro. {fallen} of 100 curls are gone.",
+                "early": "Be one of the first",
+                "earlyNext": "{n} sign-ups until the first curl."
+            },
+            "ics": {
+                "s1": "Fandi: clock 1 of Duelo de Leyendas opens",
+                "s2": "Fandi: clock 2 of Duelo de Leyendas opens",
+                "description": "6:00 to 10:00 p.m., Colombia time. Open Fandi with your Fandis topped up: fandi.app/descargar",
+                "alarm": "Fandi opens in 30 minutes"
+            },
+            "hero": {
+                "kicker": "Next event · Dec 5 and 11",
+                "title": "Duelo de Leyendas: compete for a hangout with El Pibe and Puyol"
+            },
+            "close": {
+                "kicker": "Duelo de Leyendas · December 5 and 11",
+                "before": "The first clock opens on Saturday the 5th at 6:00 p.m. Download Fandi today and arrive with your Fandis topped up.",
+                "between": "The second clock opens on Friday the 11th at 6:00 p.m., during the match. Arrive with your Fandis topped up.",
+                "live": "The clock is open right now. Download Fandi and get in."
+            }
         },
         "faq": {
             "kicker": "Questions",
             "title": "What everyone asks",
             "q1": "What is a Fandi?",
-            "a1": "It's the in-app currency: 1 Fandi = COP 5,000. You use it to contribute to opportunities and bid in auctions. Any unused balance stays in your wallet.",
+            "a1": "It's the in-app currency: 1 Fandi = COP 5,000 (Colombian pesos). You use it to contribute to opportunities and bid in auctions. Any unused balance stays in your wallet.",
             "q2": "Do I have to be at the stadium?",
             "a2": "No. Fandi works live from wherever you are: in the stands, at home, or watching the stream. You just need a connection while the event is active.",
             "q3": "How are winners chosen? Is it fair?",
@@ -2067,7 +2204,13 @@
             "q4": "Is paying secure?",
             "a4": "Payments run through certified payment gateways. Fandi never shows anyone how much you spend: your public profile shows only your rank, your tier and your badges.",
             "q5": "I'm an idol, manager or team. How do I start?",
-            "a5": "Write to hola@fandi.app and we'll set up a trial event. You define the experiences; we handle the auctions, payments, QR delivery and the real-time dashboard."
+            "a5": "Write to hola@fandi.app and we'll set up a trial event. You define the experiences; we handle the auctions, payments, QR delivery and the real-time dashboard.",
+            "q6": "What happens to my Fandis if I don't win?",
+            "a6": "It depends on the format. In an auction, your Fandis are held while you bid and are only charged if you win: if you don't, they go back to your wallet. In an opportunity, your contribution is your entry: it is used when you join, win or not, which is why you can take part from 4 Fandis. Either way you keep the event badge and your place in the ranking.",
+            "q7": "How do I get what I won?",
+            "a7": "We tell you in the app, and your prize is saved there with a QR code. You show it to claim the prize or to get into the experience.",
+            "q8": "Who can take part?",
+            "a8": "Anyone aged 18 or over. You don't need to be at the event or in the same city. Fandi is not available in the European Union or China."
         },
         "store": {
             "appStoreAlt": "Download on the App Store",

@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { FAQ_ORDER } from '@/lib/landing-faq';
+import { dueloPhase } from '@/lib/duelo';
 import { Cta, DASHBOARD_URL, IDOL_MAILTO, StoreBadges } from './Cta';
 import { reveal } from './scroll';
 
@@ -16,41 +18,12 @@ import { reveal } from './scroll';
  * merchant review.
  */
 
-const FAQ_ITEMS = [1, 2, 3, 4, 5] as const;
+/** Open by default: what a Fandi is. */
+const FAQ_OPEN = FAQ_ORDER[0];
 
 /** 44px tall: on a phone these wrap into rows of small mono text. */
 const FOOTER_LINK =
     'label-mono inline-flex min-h-11 items-center text-[12px] text-muted-ink transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
-
-/**
- * Desktop only: whoever reads this on a computer has the phone in their
- * hand, not this screen. Static SVG of `https://fandi.app/descargar`
- * (generated once with qrcode@1.5.4, ECC M, 4-module quiet zone), so the
- * phone that scans it lands in its own store.
- *
- * 111px = 37 modules × 3px, so every module is whole pixels and stays
- * crisp. The white block is extra quiet zone, not decoration.
- */
-function DownloadQr() {
-    const t = useTranslations('landingV2.store');
-    return (
-        <div className="block-white hidden items-center gap-4 p-2.5 pr-5 lg:flex">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static vector, nothing to optimise */}
-            <img
-                src="/badges/qr-descargar.svg"
-                alt={t('qrAlt')}
-                width={111}
-                height={111}
-                loading="lazy"
-                decoding="async"
-                className="block size-[111px]"
-            />
-            <span className="label-mono max-w-[14ch] text-left text-[12px] leading-snug text-ink">
-                {t('scanQr')}
-            </span>
-        </div>
-    );
-}
 
 /**
  * The mid-page download moment, right after "AHORA SÍ PASAS.": the payoff
@@ -76,8 +49,23 @@ export function MidDownload() {
     );
 }
 
-export function DownloadScene() {
+/**
+ * `now`: set while the Duelo de Leyendas campaign runs (server time). The
+ * last call then names the next clock instead of a generic "next show".
+ */
+export function DownloadScene({ now }: { now?: number }) {
     const t = useTranslations('landingV2.descargar');
+    const tDuelo = useTranslations('landingV2.duelo.close');
+    const phase = now === undefined ? 'over' : dueloPhase(now);
+    const campaign = phase !== 'over';
+    const body =
+        phase === 'before'
+            ? tDuelo('before')
+            : phase === 'between'
+              ? tDuelo('between')
+              : phase === 'clock1' || phase === 'clock2'
+                ? tDuelo('live')
+                : t('body');
 
     return (
         <section
@@ -93,19 +81,16 @@ export function DownloadScene() {
                 className="relative mx-auto flex max-w-4xl flex-col items-center gap-8 text-center"
             >
                 <span className="label-mono text-[13px] text-lilac">
-                    {t('kicker')}
+                    {campaign ? tDuelo('kicker') : t('kicker')}
                 </span>
                 <h2 className="font-hero text-[48px] text-white md:text-[120px]">
                     {t('title')}
                 </h2>
                 <p className="max-w-xl text-[18px] leading-relaxed text-white md:text-[20px]">
-                    {t('body')}
+                    {body}
                 </p>
 
-                <div className="flex flex-col items-center gap-8 lg:flex-row lg:gap-10">
-                    <StoreBadges size="lg" />
-                    <DownloadQr />
-                </div>
+                <StoreBadges size="lg" />
 
                 <div className="mt-2 flex flex-col items-center gap-3">
                     <span className="label-mono tabular text-[13px] text-white">
@@ -141,8 +126,8 @@ export function FaqScene() {
 
                 {/* One white block, questions divided by line-white rules. */}
                 <div className="block-white mt-12 overflow-hidden">
-                    {FAQ_ITEMS.map((i) => (
-                        <details key={i} open={i === 1} className="group border-b-2 border-line-white px-5 last:border-b-0 md:px-7">
+                    {FAQ_ORDER.map((i) => (
+                        <details key={i} open={i === FAQ_OPEN}className="group border-b-2 border-line-white px-5 last:border-b-0 md:px-7">
                             {/* Inset focus ring: the block's overflow-hidden
                                 would clip an outset one on the first row. */}
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-[10px] py-5 text-lg font-bold text-ink transition-colors marker:content-none hover:text-blue focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue md:py-6 md:text-[22px] [&::-webkit-details-marker]:hidden">
