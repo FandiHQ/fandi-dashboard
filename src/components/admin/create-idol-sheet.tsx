@@ -213,8 +213,11 @@ function CreatedState({
         mutationFn: () => adminApi.ownerInvitation(result.organization.id, {}),
         onSuccess: (org) => {
             void queryClient.invalidateQueries({ queryKey: adminKeys.organizationsRoot });
-            setOutcome('sent');
-            toast.success(t('resent', { email: org.ownerInvitation?.email ?? email }));
+            const nextOutcome = createdOutcome(org);
+            setOutcome(nextOutcome);
+            const sentTo = org.ownerInvitation?.email ?? email;
+            if (nextOutcome === 'sent') toast.success(t('resent', { email: sentTo }));
+            else toast.warning(t('notSentBody', { email: sentTo }));
         },
     });
 
