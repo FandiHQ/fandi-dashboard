@@ -1,6 +1,9 @@
 overrides:
   # Keep security fixes on the existing dependency major versions.
-  'fast-uri@>=3.0.0 <3.1.8': 3.1.8
+  'fast-uri@>=3.0.0 <3.1.9': 3.1.9
+  'follow-redirects@>=1.16.0 <1.16.2': 1.16.2
+  'sharp@>=0.35.0 <0.35.5': 0.35.5
+  'source-map-js@>=1.0.0 <1.2.2': 1.2.2
   'picomatch@>=2.0.0 <2.3.2': 2.3.2
   'picomatch@>=4.0.0 <4.0.7': 4.0.7
   'js-yaml@>=3.0.0 <3.15.2': 3.15.2
