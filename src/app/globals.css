@@ -273,6 +273,17 @@
   .live-dot-urgent {
     animation-duration: 0.6s;
   }
+
+  /* -- Campaign sheet: comes up from the bottom edge, once. -- */
+  @keyframes duelo-rise {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .duelo-rise {
+      animation: duelo-rise 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
 }
 
 /* Scrollbar: quiet ink on blue. */

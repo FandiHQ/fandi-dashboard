@@ -33,8 +33,9 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default function HeroScene() {
+export default function HeroScene({ eventChip = false }: { eventChip?: boolean }) {
     const t = useTranslations('landingV2.hero');
+    const tDuelo = useTranslations('landingV2.duelo');
     const ref = useRef<HTMLElement>(null);
     const reduceMotion = useReducedMotionSafe();
     const progress = useSceneProgress(ref);
@@ -86,6 +87,37 @@ export default function HeroScene() {
 
             {/* The hero: opaque, in flow over the stage's first screen. */}
             <div className="absolute inset-x-0 top-0 z-20 flex min-h-screen flex-col items-center justify-center bg-blue px-5 pb-24 pt-12 text-center">
+                {/* While an event campaign runs, the first screen shows it:
+                    faces and a promise, a tap away from the details. A
+                    visitor who did not come from a poster still sees, in
+                    one second, that something huge is about to happen. */}
+                {eventChip && (
+                    <a
+                        href="#duelo"
+                        className="press mb-7 flex w-full max-w-[440px] items-center gap-3 rounded-[18px] border-2 border-ink bg-white p-2 pr-3 text-left text-ink shadow-ext-md hover:bg-line-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- 6 KB thumbnail, above the fold */}
+                        <img
+                            src="/images/duelo/thumb.webp"
+                            alt=""
+                            width={192}
+                            height={152}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-[60px] w-[76px] shrink-0 rounded-[11px] border-2 border-ink object-cover"
+                        />
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                            <span className="label-mono flex items-center gap-2 text-[11px] text-blue">
+                                <span className="live-dot" aria-hidden="true" />
+                                {tDuelo('hero.kicker')}
+                            </span>
+                            <span className="text-[15px] font-bold leading-snug">
+                                {tDuelo('hero.title')}
+                            </span>
+                        </span>
+                        <ChevronDown size={20} className="shrink-0" aria-hidden="true" />
+                    </a>
+                )}
                 <Image
                     src="/fandi-logo.png"
                     alt="Fandi"
