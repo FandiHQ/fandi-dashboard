@@ -23,9 +23,8 @@ import PibeFigure from './PibeFigure';
  * are plain links that work from that first paint.
  *
  * Whether it is rendered at all is decided on the server (lib/duelo
- * `sheetDecision`): never for crawlers or visits from a search result, so
- * it cannot count as an intrusive interstitial. Everything it says is also
- * in the page (DueloScene), which is what those visitors read.
+ * `sheetDecision`): human arrivals, including mobile search visits, see
+ * the same welcome. Crawlers still read the information in DueloScene.
  *
  * Closing is not remembered. Eight posters hang in the same park and each
  * scan has to answer; a reload brings it back and it is one tap to close.

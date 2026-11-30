@@ -108,14 +108,26 @@ describe('sheetDecision', () => {
         assert.equal(sheetDecision({ ...base, referer: 'https://l.instagram.com/?u=x' }), true);
     });
 
-    test('never from a search result', () => {
+    test('human arrivals from search results get the sheet on mobile too', () => {
         for (const referer of [
             'https://www.google.com/',
             'https://www.google.com.co/search?q=fandi',
             'https://www.bing.com/search?q=fandi',
             'https://duckduckgo.com/',
         ]) {
-            assert.equal(sheetDecision({ ...base, referer }), false, referer);
+            assert.equal(sheetDecision({ ...base, referer }), true, referer);
+        }
+    });
+
+    test('Android and iPhone browsers use the same entry rule', () => {
+        for (const userAgent of [
+            PHONE,
+            'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36',
+            'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36',
+        ]) {
+            for (const referer of [undefined, 'https://www.google.com/', 'https://api.whatsapp.com/']) {
+                assert.equal(sheetDecision({ ...base, userAgent, referer }), true);
+            }
         }
     });
 

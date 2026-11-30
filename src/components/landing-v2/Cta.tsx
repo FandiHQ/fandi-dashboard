@@ -161,7 +161,7 @@ const BADGE_LINK =
     'inline-flex rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
 /**
- * The official store badges, artwork untouched (public/badges): Apple's
+ * The official store badges, artwork untouched (public/store-badges): Apple's
  * es-MX black SVG and Google's es-419 PNG.
  *
  * Plain <img>, not next/image, on purpose: the optimizer would re-encode
@@ -202,7 +202,7 @@ export function StoreBadges({
             >
                 {/* eslint-disable-next-line @next/next/no-img-element -- official artwork, served byte-for-byte */}
                 <img
-                    src="/badges/app-store-es.svg"
+                    src="/store-badges/app-store-es.svg"
                     alt={t('appStoreAlt')}
                     width={120}
                     height={40}
@@ -219,7 +219,7 @@ export function StoreBadges({
             >
                 {/* eslint-disable-next-line @next/next/no-img-element -- official artwork, served byte-for-byte */}
                 <img
-                    src="/badges/google-play-es.png"
+                    src="/store-badges/google-play-es.png"
                     alt={t('googlePlayAlt')}
                     width={646}
                     height={250}

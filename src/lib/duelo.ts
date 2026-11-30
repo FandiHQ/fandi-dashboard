@@ -145,9 +145,6 @@ export const DUELO_LEGENDS = DUELO_ROSTER.col.length + DUELO_ROSTER.esp.length;
 const BOT_UA =
     /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|whatsapp|telegram|preview|lighthouse|pagespeed|headless|gtmetrix|pingdom|monitor/i;
 
-const SEARCH_HOST =
-    /(^|\.)(google|bing|duckduckgo|yahoo|yandex|baidu|ecosia|brave|startpage|qwant)\./i;
-
 function hostOf(url: string): string | null {
     try {
         return new URL(url).hostname.toLowerCase();
@@ -163,10 +160,9 @@ function hostOf(url: string): string | null {
  * apart from someone typing the address. A scan arrives with no referrer;
  * that, and any link from outside (a bio, a chat), gets the sheet.
  *
- * Never for a crawler, and never for a visit that comes from a search
- * result: a sheet over the content there is what search engines penalise
- * as an intrusive interstitial. Those visitors read the same information
- * in the page itself. Never when moving around inside fandi.app either.
+ * Human arrivals from search results get the same welcome as QR scans,
+ * including on phones. Crawlers and link previews still read the same
+ * information in the page itself. Internal navigation does not reopen it.
  *
  * Closing it is not remembered: there are eight posters in the same park,
  * and the second one a person scans must answer like the first. A reload
@@ -187,7 +183,6 @@ export function sheetDecision(input: {
     if (!referer) return true;
     const from = hostOf(referer);
     if (!from) return true;
-    if (SEARCH_HOST.test(from)) return false;
     const own = input.host?.split(':')[0].toLowerCase();
     if (own && from === own) return false;
     return true;

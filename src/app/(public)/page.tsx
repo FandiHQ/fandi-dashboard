@@ -87,8 +87,8 @@ export default async function HomePage() {
     const t = await getTranslations('landingV2');
 
     // Duelo de Leyendas: the event block is in the page for everyone while
-    // the campaign runs. The sheet on top is only for arrivals that look
-    // like a poster scan; a crawler or a search visit never gets it.
+    // the campaign runs. Human external arrivals, including mobile search
+    // visits, get the sheet; crawlers and internal navigation do not.
     // The request clock is the point: the campaign switches itself off.
     // eslint-disable-next-line react-hooks/purity -- per-request server render
     const now = Date.now();
